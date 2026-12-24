@@ -5,10 +5,10 @@ Live appointment & queue management platform built to serve both a **Web Admin/S
 ## Architecture
 
 - **`backend/`**: FastAPI, SQLAlchemy 2.0, PostgreSQL (`psycopg` driver, SQLite fallback for local dev), JWT authentication + RBAC (`user`, `staff`, `admin`), WebSockets for live queue updates, and `pytest` integration tests.
-- **`web/`**: *(planned)* Next.js (TypeScript) staff & admin queue management dashboard.
-- **`mobile/`**: *(planned)* Flutter (Dart) mobile app for booking tokens and tracking live ETA.
+- **`web/`**: Next.js 15 + React 19 + TypeScript staff/admin and visitor dashboard with live WebSocket queue updates.
+- **`mobile/`**: Flutter (Material 3) mobile app for browsing centers, booking tokens, tracking live ETA via WebSockets, and cancelling waiting tokens.
 
-## Backend Quickstart
+## 1. Backend Quickstart (`FastAPI`)
 
 ```powershell
 cd backend
@@ -16,7 +16,7 @@ cd backend
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
 ```
 
-Open Swagger UI at `http://127.0.0.1:8000/docs`.
+Swagger UI: `http://127.0.0.1:8000/docs`
 
 ### Using PostgreSQL
 Copy `backend/.env.example` to `backend/.env` and set:
@@ -24,12 +24,31 @@ Copy `backend/.env.example` to `backend/.env` and set:
 DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/queuepulse
 ```
 
-## Run Tests
-
+### Run Backend Tests
 ```powershell
 cd backend
 .\.venv\Scripts\python.exe -m pytest -v
 ```
+
+## 2. Web Dashboard Quickstart (`Next.js + TypeScript`)
+
+```powershell
+cd web
+npm.cmd install
+npm.cmd run dev
+```
+
+Open `http://127.0.0.1:3000`. Optionally create `web/.env.local` from `web/.env.local.example` to customize `NEXT_PUBLIC_API_URL`.
+
+## 3. Mobile App Quickstart (`Flutter`)
+
+```powershell
+cd mobile
+flutter pub get
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000
+```
+
+*(For a physical device on the same LAN, replace `10.0.2.2` with your computer's local IP address.)*
 
 ## Core API Endpoints
 
