@@ -1,4 +1,5 @@
 import type {
+  AppointmentSlot,
   AppUser,
   AuthResponse,
   Counter,
@@ -166,6 +167,38 @@ export const api = {
     return request<QueueToken>(
       `/api/v1/tokens/${tokenId}/status`,
       { method: "PATCH", body: JSON.stringify({ status }) },
+      token,
+    );
+  },
+
+  listSlots(centerId: number): Promise<AppointmentSlot[]> {
+    return request<AppointmentSlot[]>(`/api/v1/centers/${centerId}/slots`);
+  },
+
+  createSlot(
+    token: string,
+    centerId: number,
+    payload: { slot_date: string; start_time: string; end_time: string },
+  ): Promise<AppointmentSlot> {
+    return request<AppointmentSlot>(
+      `/api/v1/centers/${centerId}/slots`,
+      { method: "POST", body: JSON.stringify(payload) },
+      token,
+    );
+  },
+
+  bookSlot(token: string, slotId: number): Promise<AppointmentSlot> {
+    return request<AppointmentSlot>(
+      `/api/v1/slots/${slotId}/book`,
+      { method: "POST" },
+      token,
+    );
+  },
+
+  checkInSlot(token: string, slotId: number): Promise<QueueToken> {
+    return request<QueueToken>(
+      `/api/v1/slots/${slotId}/check-in`,
+      { method: "POST" },
       token,
     );
   },

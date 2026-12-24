@@ -30,6 +30,13 @@ class TokenStatus(str, Enum):
     NO_SHOW = "no_show"
 
 
+class SlotStatus(str, Enum):
+    AVAILABLE = "available"
+    BOOKED = "booked"
+    CHECKED_IN = "checked_in"
+    CANCELLED = "cancelled"
+
+
 class User(Base):
     __tablename__ = "users"
 
@@ -93,3 +100,21 @@ class QueueToken(Base):
     service_center: Mapped["ServiceCenter"] = relationship("ServiceCenter", back_populates="tokens")
     user: Mapped["User"] = relationship("User", back_populates="tokens")
     counter: Mapped["Counter | None"] = relationship("Counter", back_populates="tokens")
+
+
+class AppointmentSlot(Base):
+    __tablename__ = "appointment_slots"
+    __table_args__ = (
+        UniqueConstraint("service_center_id", "slot_date", "start_time", name="uq_center_slot_time"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    service_center_id: Mapped[int] = mapped_column(ForeignKey("service_centers.id"), nullable=False, index=True)
+    slot_date: Mapped[date] = mapped_column(Date, nullable=False, index=True)
+    start_time: Mapped[str] = mapped_column(String(10), nullable=False)
+    end_time: Mapped[str] = mapped_column(String(10), nullable=False)
+    status: Mapped[str] = mapped_column(String(20), default=SlotStatus.AVAILABLE.value, nullable=False, index=True)
+    booked_by_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True, index=True)
+    token_id: Mapped[int | None] = mapped_column(ForeignKey("queue_tokens.id"), nullable=True)
+    version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)

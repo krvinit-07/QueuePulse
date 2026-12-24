@@ -105,3 +105,24 @@ class QueueSummaryOut(BaseModel):
     waiting_count: int
     serving_tokens: list[QueueTokenOut]
     waiting_tokens: list[QueueTokenOut]
+
+
+class AppointmentSlotCreate(BaseModel):
+    slot_date: date
+    start_time: str = Field(pattern=r"^\d{2}:\d{2}$")
+    end_time: str = Field(pattern=r"^\d{2}:\d{2}$")
+
+
+class AppointmentSlotOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    service_center_id: int
+    slot_date: date
+    start_time: str
+    end_time: str
+    status: str
+    booked_by_user_id: int | None
+    token_id: int | None
+    version: int
+

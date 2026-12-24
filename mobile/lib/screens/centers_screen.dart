@@ -103,6 +103,7 @@ class CenterQueueScreen extends StatefulWidget {
 
 class _CenterQueueScreenState extends State<CenterQueueScreen> {
   QueueSummary? _summary;
+  List<AppointmentSlot> _slots = const [];
   String? _error;
   bool _loading = true;
   bool _booking = false;
@@ -131,10 +132,14 @@ class _CenterQueueScreenState extends State<CenterQueueScreen> {
 
   Future<void> _loadQueue() async {
     try {
-      final summary = await widget.api.getCenterQueue(widget.center.id);
+      final results = await Future.wait([
+        widget.api.getCenterQueue(widget.center.id),
+        widget.api.listSlots(widget.center.id),
+      ]);
       if (mounted) {
         setState(() {
-          _summary = summary;
+          _summary = results[0] as QueueSummary;
+          _slots = results[1] as List<AppointmentSlot>;
           _error = null;
           _loading = false;
         });
@@ -245,6 +250,40 @@ class _CenterQueueScreenState extends State<CenterQueueScreen> {
                               leading: CircleAvatar(child: Text('#${t.tokenNumber}')),
                               title: Text('Token #${t.tokenNumber}'),
                               subtitle: Text('Counter ${t.counterId ?? "-"}'),
+                            ),
+                          ),
+                        ),
+                      const SizedBox(height: 20),
+                      Text(
+                        'Appointment Slots',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 8),
+                      if (_slots.isEmpty)
+                        const Text('No slots published yet.')
+                      else
+                        ..._slots.map(
+                          (slot) => Card(
+                            child: ListTile(
+                              title: Text('${slot.slotDate} · ${slot.startTime}-${slot.endTime}'),
+                              subtitle: Text(slot.status.toUpperCase()),
+                              trailing: slot.status == 'available'
+                                  ? FilledButton(
+                                      onPressed: () async {
+                                        try {
+                                          await widget.api.bookSlot(slot.id);
+                                          await _loadQueue();
+                                        } catch (err) {
+                                          if (mounted) {
+                                            ScaffoldMessenger.of(context).showSnackBar(
+                                              SnackBar(content: Text(err.toString())),
+                                            );
+                                          }
+                                        }
+                                      },
+                                      child: const Text('Book'),
+                                    )
+                                  : null,
                             ),
                           ),
                         ),

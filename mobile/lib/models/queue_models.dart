@@ -125,3 +125,32 @@ class QueueSummary {
     );
   }
 }
+
+class AppointmentSlot {
+  final int id;
+  final int serviceCenterId;
+  final String slotDate;
+  final String startTime;
+  final String endTime;
+  final String status;
+
+  const AppointmentSlot({
+    required this.id,
+    required this.serviceCenterId,
+    required this.slotDate,
+    required this.startTime,
+    required this.endTime,
+    required this.status,
+  });
+
+  factory AppointmentSlot.fromJson(Map<String, dynamic> json) {
+    return AppointmentSlot(
+      id: json['id'] as int,
+      serviceCenterId: json['service_center_id'] as int,
+      slotDate: json['slot_date'] as String,
+      startTime: json['start_time'] as String,
+      endTime: json['end_time'] as String,
+      status: json['status'] as String,
+    );
+  }
+}

@@ -58,3 +58,17 @@ export interface QueueSummary {
   serving_tokens: QueueToken[];
   waiting_tokens: QueueToken[];
 }
+
+export type SlotStatus = "available" | "booked" | "checked_in" | "cancelled";
+
+export interface AppointmentSlot {
+  id: number;
+  service_center_id: number;
+  slot_date: string;
+  start_time: string;
+  end_time: string;
+  status: SlotStatus;
+  booked_by_user_id: number | null;
+  token_id: number | null;
+  version: number;
+}

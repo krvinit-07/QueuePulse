@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, wsCenterUrl } from "@/lib/api";
 import type {
+  AppointmentSlot,
   AppUser,
   Counter,
   CounterStatus,
@@ -27,6 +28,7 @@ export default function HomePage() {
   const [centers, setCenters] = useState<ServiceCenter[]>([]);
   const [selectedCenterId, setSelectedCenterId] = useState<number | null>(null);
   const [counters, setCounters] = useState<Counter[]>([]);
+  const [slots, setSlots] = useState<AppointmentSlot[]>([]);
   const [summary, setSummary] = useState<QueueSummary | null>(null);
   const [myTokens, setMyTokens] = useState<QueueToken[]>([]);
   const [wsConnected, setWsConnected] = useState(false);
@@ -39,6 +41,9 @@ export default function HomePage() {
   const [centerLocation, setCenterLocation] = useState("");
   const [avgMinutes, setAvgMinutes] = useState(5);
   const [counterName, setCounterName] = useState("");
+  const [slotDate, setSlotDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [slotStart, setSlotStart] = useState("09:00");
+  const [slotEnd, setSlotEnd] = useState("09:15");
   const [bookingNotes, setBookingNotes] = useState("");
 
   const isStaff = user?.role === "staff" || user?.role === "admin";
@@ -54,12 +59,14 @@ export default function HomePage() {
 
   const refreshSelectedCenter = useCallback(
     async (centerId: number, activeToken: string | null) => {
-      const [queueData, counterData] = await Promise.all([
+      const [queueData, counterData, slotData] = await Promise.all([
         api.getCenterQueue(centerId),
         api.listCounters(centerId),
+        api.listSlots(centerId),
       ]);
       setSummary(queueData);
       setCounters(counterData);
+      setSlots(slotData);
       if (activeToken) {
         const mine = await api.getMyTokens(activeToken);
         setMyTokens(mine);
@@ -586,6 +593,119 @@ export default function HomePage() {
                           )}
                         </div>
                       ))
+                    )}
+                  </div>
+
+                  <div className="card">
+                    <h3>Appointment Slots</h3>
+                    {slots.length === 0 ? (
+                      <p className="muted">No scheduled appointment slots yet.</p>
+                    ) : (
+                      slots.map((slot) => (
+                        <div key={slot.id} className="list-row">
+                          <div>
+                            <strong>
+                              {slot.slot_date} · {slot.start_time}–{slot.end_time}
+                            </strong>{" "}
+                            <span className="badge">{slot.status.toUpperCase()}</span>
+                          </div>
+                          {jwt && (
+                            <div className="row">
+                              {slot.status === "available" && (
+                                <button
+                                  type="button"
+                                  className="btn"
+                                  disabled={busyAction}
+                                  onClick={() =>
+                                    runAction(async () => {
+                                      await api.bookSlot(jwt, slot.id);
+                                      await refreshSelectedCenter(summary.service_center.id, jwt);
+                                    })
+                                  }
+                                >
+                                  Book Slot
+                                </button>
+                              )}
+                              {isStaff && slot.status === "booked" && (
+                                <button
+                                  type="button"
+                                  className="btn"
+                                  disabled={busyAction}
+                                  onClick={() =>
+                                    runAction(async () => {
+                                      await api.checkInSlot(jwt, slot.id);
+                                      await refreshSelectedCenter(summary.service_center.id, jwt);
+                                    })
+                                  }
+                                >
+                                  Check In
+                                </button>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      ))
+                    )}
+
+                    {isStaff && jwt && (
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          runAction(async () => {
+                            await api.createSlot(jwt, summary.service_center.id, {
+                              slot_date: slotDate,
+                              start_time: slotStart,
+                              end_time: slotEnd,
+                            });
+                            await refreshSelectedCenter(summary.service_center.id, jwt);
+                          });
+                        }}
+                        className="row"
+                        style={{ marginTop: 12 }}
+                      >
+                        <input
+                          type="date"
+                          required
+                          value={slotDate}
+                          onChange={(e) => setSlotDate(e.target.value)}
+                          style={{
+                            background: "var(--bg)",
+                            color: "var(--text)",
+                            border: "1px solid var(--border)",
+                            borderRadius: 6,
+                            padding: "8px 10px",
+                          }}
+                        />
+                        <input
+                          type="time"
+                          required
+                          value={slotStart}
+                          onChange={(e) => setSlotStart(e.target.value)}
+                          style={{
+                            background: "var(--bg)",
+                            color: "var(--text)",
+                            border: "1px solid var(--border)",
+                            borderRadius: 6,
+                            padding: "8px 10px",
+                          }}
+                        />
+                        <input
+                          type="time"
+                          required
+                          value={slotEnd}
+                          onChange={(e) => setSlotEnd(e.target.value)}
+                          style={{
+                            background: "var(--bg)",
+                            color: "var(--text)",
+                            border: "1px solid var(--border)",
+                            borderRadius: 6,
+                            padding: "8px 10px",
+                          }}
+                        />
+                        <button type="submit" className="btn btn-secondary" disabled={busyAction}>
+                          Add Slot
+                        </button>
+                      </form>
                     )}
                   </div>
 

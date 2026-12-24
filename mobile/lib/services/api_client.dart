@@ -166,4 +166,24 @@ class QueuePulseApiClient {
     final data = _decodeResponse(res) as Map<String, dynamic>;
     return QueueToken.fromJson(data);
   }
+
+  Future<List<AppointmentSlot>> listSlots(int centerId) async {
+    final res = await http.get(
+      Uri.parse('$baseUrl/api/v1/centers/$centerId/slots'),
+      headers: _headers(),
+    );
+    final data = _decodeResponse(res) as List<dynamic>;
+    return data
+        .map((item) => AppointmentSlot.fromJson(item as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<AppointmentSlot> bookSlot(int slotId) async {
+    final res = await http.post(
+      Uri.parse('$baseUrl/api/v1/slots/$slotId/book'),
+      headers: _headers(authenticated: true),
+    );
+    final data = _decodeResponse(res) as Map<String, dynamic>;
+    return AppointmentSlot.fromJson(data);
+  }
 }
