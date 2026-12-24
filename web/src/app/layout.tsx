@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "QueuePulse — Live Queue & Appointment Dashboard",
+  title: "QueuePulse — Clinical & Service Queue Operations",
   description:
-    "Staff & visitor web console for QueuePulse powered by Next.js, TypeScript, and FastAPI.",
+    "Live multi-counter queue orchestration, appointment slots, and real-time WebSocket wait tracking.",
 };
 
 export default function RootLayout({
