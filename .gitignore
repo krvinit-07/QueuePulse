@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.db
+*.sqlite3
+.pytest_cache/
+.env
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+
+# Flutter
+.dart_tool/
+build/

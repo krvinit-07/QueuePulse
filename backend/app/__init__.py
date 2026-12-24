@@ -1,0 +1,1 @@
+"""QueuePulse FastAPI backend package."""
